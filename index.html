@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Reproduce and diagnose inline SVG ID collisions in your browser. Compare isolated, shared and scoped instances without uploading anything.">
+  <meta name="color-scheme" content="light dark">
+  <title>VectorScope Lab — See SVG ID collisions</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="core.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="shell-header">
+    <a class="brand" href="./" aria-label="VectorScope Lab home"><img src="icon.svg" alt=""><span>VectorScope<span class="brand-accent"> Lab</span><small>SVG REFERENCE DIAGNOSTICS</small></span></a>
+    <div class="header-actions"><span class="privacy"><i></i> 100% local · no uploads</span><button id="theme" class="button quiet" type="button" aria-label="Switch to dark theme">Dark mode</button></div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div>
+        <div class="eyebrow"><span class="live-dot"></span> INLINE SVG INSPECTOR</div>
+        <h1>Perfect alone.<br><em>Broken together?</em></h1>
+        <p>Watch the same vectors render independently, in a shared DOM, and with scoped IDs. Find the conflicting definitions before they reach your component library.</p>
+      </div>
+      <div class="intro-panel"><div class="mini-example"><span class="mini-icon warm"></span><span class="mini-icon cold"></span><span class="mini-arrow">→</span><span class="mini-icon warm"></span><span class="mini-icon warm"></span></div><strong>One ID. Two intended colors.</strong><small>Browsers can resolve fragment references against the first matching ID in the document.</small><button id="load-demo" class="button primary" type="button">Load collision example</button></div>
+    </section>
+    <div class="stats" aria-label="Scan summary">
+      <div><span>Instances</span><strong id="stat-instances">0</strong></div>
+      <div><span>References</span><strong id="stat-refs">0</strong></div>
+      <div><span>Duplicate IDs</span><strong id="stat-duplicates">0</strong></div>
+      <div><span>Cross-instance risks</span><strong id="stat-captured">0</strong></div>
+      <div><span>Needs manual review</span><strong id="stat-blocked">0</strong></div>
+    </div>
+    <div class="workbench">
+      <aside class="rail" aria-label="SVG sources">
+        <div class="section-heading"><div><span class="eyebrow">01 / INSTANCES</span><h2>Test your vectors</h2></div><span id="limit" class="count">0 / 12</span></div>
+        <label id="drop-zone" class="dropzone" for="svg-files"><span class="drop-icon" aria-hidden="true">＋</span><strong>Drop or select SVG files</strong><small>Multiple files · no network</small></label><input id="svg-files" type="file" accept=".svg,image/svg+xml" multiple class="visually-hidden">
+        <div id="instances" class="instance-list" aria-label="SVG instances"></div>
+        <form id="source-form" class="editor">
+          <div class="section-heading compact"><div><span class="eyebrow">SOURCE</span><h3 id="editor-title">Paste a vector</h3></div><button id="new-source" type="button" class="button quiet small">New</button></div>
+          <label for="source-name">Name</label><input id="source-name" maxlength="70" placeholder="my-icon.svg" autocomplete="off">
+          <label for="source-svg">SVG markup</label><textarea id="source-svg" spellcheck="false" placeholder="<svg viewBox='0 0 24 24'>…</svg>" aria-describedby="source-help"></textarea>
+          <small id="source-help" class="subtle">Static XML only. Scripts, external resources and complex CSS are flagged rather than repaired.</small>
+          <div class="editor-actions"><button id="add-source" class="button primary" type="submit">Add SVG</button><button id="update-source" class="button secondary" type="button" disabled>Update selected</button></div>
+        </form>
+        <button id="clear" class="button quiet danger-text" type="button">Clear all instances</button>
+      </aside>
+      <section class="comparison" aria-label="Rendering comparison">
+        <div class="section-heading"><div><span class="eyebrow">02 / VISUAL REPRODUCTION</span><h2>Three ways to render</h2><p>Real browser pixels, not an approximation. Hide or reorder instances to reveal scope-dependent bugs.</p></div></div>
+        <div id="scan-status" class="status-panel" role="status" aria-live="polite"></div>
+        <div class="lanes" id="lanes">
+          <section class="lane"><div class="lane-heading"><span class="badge green">BASELINE</span><h3>Isolated</h3><p>Each safe SVG is an independent image.</p></div><iframe id="isolated" title="Isolated SVGs" sandbox="" loading="eager"></iframe></section>
+          <section class="lane collision-lane"><div class="lane-heading"><span class="badge amber">REPRODUCE</span><h3>Shared DOM</h3><p>Original local IDs share one document.</p></div><iframe id="shared" title="Shared inline SVG collision reproduction" sandbox="" loading="eager"></iframe></section>
+          <section class="lane fixed-lane"><div class="lane-heading"><span class="badge blue">SCOPED</span><h3>Fixed per instance</h3><p>Each definition gets a deterministic prefix.</p></div><iframe id="fixed" title="Scoped SVG repair preview" sandbox="" loading="eager"></iframe></section>
+        </div>
+        <div class="exports" aria-label="Export options"><button class="button secondary" id="export-repro" type="button">Download repro HTML</button><button class="button secondary" id="export-fixed" type="button">Download scoped HTML</button><button class="button secondary" id="export-svg" type="button" disabled>Download selected SVG</button><button class="button quiet" id="export-report" type="button">Export JSON report</button></div>
+        <p class="subtle export-note">Exported HTML is an inert, static reproduction. The scoped SVG is per instance, not a build-time or React runtime replacement. Use framework-safe unique IDs for repeated component renders.</p>
+      </section>
+    </div>
+    <section class="diagnostics" aria-label="Reference diagnostics">
+      <div class="section-heading"><div><span class="eyebrow">03 / REFERENCE MAP</span><h2>Follow the fragment</h2><p>See the ID's intended local owner and the first matching definition in document order.</p></div><label class="filter-label" for="filter">Show<select id="filter"><option value="risks">Risks only</option><option value="all">All references</option><option value="captured">Other instance first</option><option value="missing">Missing in source</option><option value="ambiguous">Ambiguous in source</option></select></label></div>
+      <div id="definition-list" class="definition-list"></div>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Reference</th><th scope="col">From instance</th><th scope="col">Local definitions</th><th scope="col">First in DOM</th><th scope="col">Finding</th></tr></thead><tbody id="refs"></tbody></table></div>
+      <div class="finding-note"><strong>Scope model:</strong> the first ID in the shared document is a useful diagnostic candidate, not a guarantee of paint resolution across every browser. Hidden instances still contribute definitions. Imported markup is treated as untrusted and only a limited static subset is rendered.</div>
+      <div id="issues" class="issues"></div>
+    </section>
+    <footer><span>VectorScope Lab · MIT · open-source project</span><span>Local files never leave this page. No analytics or external APIs.</span></footer>
+  </main>
+  <output id="toast" class="toast" role="status" aria-live="polite"></output>
+</body>
+</html>

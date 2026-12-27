@@ -1,0 +1,15 @@
+{
+  "name": "vectorscope-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local visual diagnostics for inline SVG fragment reference collisions",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/browser.test.cjs",
+    "serve": "python3 -m http.server 8000 --bind 127.0.0.1"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  },
+  "engines": { "node": ">=20" }
+}
