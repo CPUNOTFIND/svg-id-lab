@@ -1,5 +1,9 @@
 # VectorScope Lab
 
+[**Try the live demo →**](https://cpunotfind.github.io/svg-id-lab/) · [Download offline release](https://github.com/CPUNOTFIND/svg-id-lab/releases/tag/v0.1.0)
+
+Try the built-in example, hide Sunset, then compare the Shared DOM and Scoped lanes.
+
 **An SVG that looks right alone can break when it is rendered next to another icon. See why, in actual browser pixels.**
 
 VectorScope Lab is a small, offline visual debugger for ID and fragment-reference collisions in inline SVG. It places the same static SVG assets in three separate lanes:
